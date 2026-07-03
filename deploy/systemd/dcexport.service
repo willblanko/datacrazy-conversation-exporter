@@ -1,0 +1,48 @@
+[Unit]
+Description=Exportador DataCrazy (app web)
+After=network.target
+
+[Service]
+Type=simple
+User=dcexport
+Group=dcexport
+WorkingDirectory=/opt/dcexport
+ExecStart=/usr/bin/node web/server/app.mjs
+Restart=on-failure
+RestartSec=5
+
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+# Porta local do app (só escuta em 127.0.0.1; o nginx faz o proxy). Troque se
+# a 3000 já estiver em uso no servidor (e ajuste deploy/nginx/dcexport.conf).
+Environment=PORT=3000
+Environment=DCEXPORT_DATA_DIR=/var/lib/dcexport/data
+Environment=DCEXPORT_CONFIG_DIR=/var/lib/dcexport/config
+Environment=DCEXPORT_MAX_CONCURRENT_JOBS=2
+# Nome exibido no app. Personalize à vontade.
+Environment=DCEXPORT_APP_NAME=Exportador DataCrazy
+# Admin(s) de bootstrap (separados por vírgula). Garante que exista um
+# administrador já no primeiro acesso. O setup cria a senha desse usuário.
+Environment=DCEXPORT_ADMINS=admin
+# Segredo da sessão fica num arquivo à parte, gerado pelo setup.
+EnvironmentFile=/etc/dcexport/env
+
+# --- Isolamento (systemd hardening) ---
+# O app não precisa de privilégio nenhum, então dá pra endurecer bastante. Se
+# você apontar DCEXPORT_HTPASSWD para um arquivo FORA de /var/lib/dcexport
+# (compartilhando contas com outra app), adicione o diretório desse arquivo em
+# ReadWritePaths abaixo.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/dcexport
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6
+LockPersonality=true
+MemoryDenyWriteExecute=true
+
+[Install]
+WantedBy=multi-user.target

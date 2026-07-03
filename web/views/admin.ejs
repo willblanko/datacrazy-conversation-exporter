@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Administração — <%= appName %></title>
+  <link rel="icon" href="/brand/favicon.png" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <% if (hasLogo) { %><img src="/brand/logo.png" alt="<%= appName %>" /><% } %>
+      <span class="app-name"><%= appName %></span>
+    </div>
+    <div class="who">
+      <a href="/" class="topbar-link">Voltar ao exportador</a>
+      <span>Olá, <strong><%= username %></strong></span>
+      <form method="POST" action="/logout"><button type="submit" class="link">Sair</button></form>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <h2>Chave DataCrazy</h2>
+      <p class="hint">
+        Uma única chave é usada por todos os usuários — eles não precisam ter, nem ver, uma chave própria.
+        Gere a chave em <em>DataCrazy → Chaves de API</em> e cole aqui. Ela é guardada só no servidor.
+      </p>
+      <div id="token-msg"></div>
+      <p class="muted" id="token-status">
+        <% if (tokenConfigured) { %>
+          Status: <strong style="color:var(--ok)">configurada</strong> (<%= tokenHint %>).
+          Para trocar, cole uma nova chave abaixo.
+        <% } else { %>
+          Status: <strong style="color:var(--err)">não configurada</strong>. As exportações ficam bloqueadas até você configurar.
+        <% } %>
+      </p>
+      <label for="token">Chave DataCrazy</label>
+      <input type="password" id="token" placeholder="dc_xxxxxxxxxxxxxxxx" autocomplete="off" />
+      <button type="button" class="btn" id="btn-salvar-token">Validar e salvar chave</button>
+    </div>
+
+    <div class="card">
+      <h2>Usuários</h2>
+      <p class="hint">
+        Contas que podem acessar o exportador. O <strong>papel</strong> define o que cada um pode fazer:
+        administradores gerenciam contas e a chave DataCrazy; usuários apenas exportam conversas.
+      </p>
+      <div id="users-msg"></div>
+      <table class="jobs" id="users-table">
+        <thead>
+          <tr><th>Usuário</th><th>Papel</th><th>Ações</th></tr>
+        </thead>
+        <tbody id="users-body"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Criar novo usuário</h2>
+      <div id="create-msg"></div>
+      <label for="new-username">Usuário</label>
+      <input type="text" id="new-username" placeholder="ex: maria.advogada" autocomplete="off" />
+      <label for="new-password">Senha (mínimo 6 caracteres)</label>
+      <input type="password" id="new-password" autocomplete="new-password" />
+      <label for="new-role">Papel</label>
+      <select id="new-role">
+        <option value="user">Usuário (só exporta)</option>
+        <option value="admin">Administrador (gerencia tudo)</option>
+      </select>
+      <button type="button" class="btn" id="btn-criar-usuario">Criar usuário</button>
+    </div>
+  </div>
+
+  <script>window.__ME__ = <%- JSON.stringify(username) %>;</script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

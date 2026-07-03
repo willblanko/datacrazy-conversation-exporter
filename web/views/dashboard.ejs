@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title><%= appName %></title>
+  <link rel="icon" href="/brand/favicon.png" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <% if (hasLogo) { %><img src="/brand/logo.png" alt="<%= appName %>" /><% } %>
+      <span class="app-name"><%= appName %></span>
+    </div>
+    <div class="who">
+      <% if (isAdmin) { %><a href="/admin" class="topbar-link">Administração</a><% } %>
+      <span>Olá, <strong><%= username %></strong></span>
+      <form method="POST" action="/logout"><button type="submit" class="link">Sair</button></form>
+    </div>
+  </div>
+
+  <div class="container">
+    <% if (!tokenConfigured) { %>
+      <div class="card">
+        <div class="error-box" style="margin:0">
+          <% if (isAdmin) { %>
+            A chave DataCrazy ainda não foi configurada. Vá em
+            <a href="/admin">Administração</a> e configure a chave para liberar as exportações.
+          <% } else { %>
+            A ferramenta ainda não está pronta para uso: um administrador precisa
+            configurar a chave DataCrazy. Avise o responsável e tente novamente depois.
+          <% } %>
+        </div>
+      </div>
+    <% } %>
+
+    <div class="card">
+      <h2>Nova exportação</h2>
+      <p class="hint">
+        Escolha de quais conexões (instâncias) você quer exportar as conversas. Cada conversa
+        vira um PDF, com as imagens embutidas e os áudios/documentos anexados.
+      </p>
+
+      <div id="new-job-error"></div>
+
+      <button type="button" class="btn secondary small" id="btn-buscar" <%= tokenConfigured ? "" : "disabled" %>>
+        Carregar instâncias
+      </button>
+
+      <div id="instances-wrap" style="display:none; margin-top:16px;">
+        <label>Instâncias</label>
+        <div class="instance-list" id="instance-list"></div>
+        <label style="display:block; margin:10px 0;">
+          <input type="checkbox" id="bulk-download-attachments" checked />
+          Baixar anexos (imagens, áudios, documentos) junto com a conversa
+        </label>
+        <button type="button" class="btn" id="btn-exportar">Exportar conversas</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Buscar pessoa</h2>
+      <p class="hint">
+        Procure por nome ou telefone. Selecione a pessoa e, se quiser, o período
+        desejado — só essa conversa vira PDF.
+      </p>
+
+      <div id="search-error"></div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <input type="text" id="search-input" placeholder="Nome ou telefone..."
+          style="flex:1; min-width:220px; padding:8px; border:1px solid #ccc; border-radius:6px;"
+          <%= tokenConfigured ? "" : "disabled" %> />
+        <button type="button" class="btn secondary small" id="btn-search" <%= tokenConfigured ? "" : "disabled" %>>
+          Buscar
+        </button>
+      </div>
+
+      <div id="search-results" style="margin-top:14px;"></div>
+
+      <div id="person-export-wrap" style="display:none; margin-top:16px; padding-top:14px; border-top:1px solid #eee;">
+        <p id="person-selected-label" class="hint" style="font-weight:bold;"></p>
+        <div style="display:flex; gap:16px; flex-wrap:wrap; margin-top:8px;">
+          <label>Data inicial (opcional)<br/>
+            <input type="date" id="person-date-from" />
+          </label>
+          <label>Data final (opcional)<br/>
+            <input type="date" id="person-date-to" />
+          </label>
+        </div>
+        <label style="display:block; margin-top:10px;">
+          <input type="checkbox" id="person-download-attachments" checked />
+          Baixar anexos junto (desmarque para o PDF ter só o link direto de cada arquivo)
+        </label>
+        <div style="margin-top:12px;">
+          <button type="button" class="btn" id="btn-export-person">Exportar conversa desta pessoa</button>
+          <button type="button" class="btn secondary small" id="btn-cancel-person">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Minhas exportações</h2>
+      <p class="hint">A exportação continua rodando mesmo se você fechar esta página. Volte aqui depois para baixar.</p>
+      <table class="jobs">
+        <thead>
+          <tr><th>Instâncias</th><th>Status</th><th>Progresso</th><th>Tamanho</th><th>Criada em</th><th></th></tr>
+        </thead>
+        <tbody id="jobs-body"></tbody>
+      </table>
+      <p class="muted" id="no-jobs" style="display:none">Nenhuma exportação ainda.</p>
+
+      <div class="jobs-pager" id="jobs-pager" style="display:none">
+        <label class="pager-size">Mostrar
+          <select id="page-size">
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+          </select>
+          por página
+        </label>
+        <div class="pager-nav">
+          <button type="button" class="btn small secondary" id="btn-prev">Anterior</button>
+          <span class="muted" id="page-info"></span>
+          <button type="button" class="btn small secondary" id="btn-next">Próxima</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

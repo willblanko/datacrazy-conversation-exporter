@@ -1,0 +1,34 @@
+# Dependências
+node_modules/
+
+# Configuração local e segredos
+.env
+.env.local
+.env.*.local
+
+# Dados do app web (exportações, jobs, zips) e config (contas, chave, papéis)
+.data/
+config/
+
+# Saídas do script de terminal (conversas exportadas reais + manifestos)
+export-datacrazy-pdf/
+_integridade.csv
+_erros.json
+*.zip
+
+# Marca (não versionar logo/favicon próprios)
+web/public/brand/logo.png
+web/public/brand/favicon.png
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editores / IDEs
+.vscode/
+.idea/
+*.swp
+
+# Sistema operacional
+.DS_Store
+Thumbs.db

@@ -1,0 +1,10 @@
+# Normaliza fins de linha. Texto = LF no repositório.
+* text=auto eol=lf
+
+# Scripts que PRECISAM de LF para rodar (quebram com CRLF).
+*.sh   text eol=lf
+
+# Binários — nunca converter.
+*.woff2 binary
+*.png   binary
+*.zip   binary

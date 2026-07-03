@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login — <%= appName %></title>
+  <link rel="icon" href="/brand/favicon.png" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="logo-wrap">
+        <% if (hasLogo) { %>
+          <span class="logo-bg"><img src="/brand/logo.png" alt="<%= appName %>" /></span>
+        <% } else { %>
+          <span class="logo-text"><%= appName %></span>
+        <% } %>
+      </div>
+      <h1>Exportador de Conversas DataCrazy</h1>
+      <% if (error) { %>
+        <div class="error-box"><%= error %></div>
+      <% } %>
+      <form method="POST" action="/login">
+        <label for="username">Usuário</label>
+        <input type="text" id="username" name="username" autocomplete="username" required autofocus />
+
+        <label for="password">Senha</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required />
+
+        <button type="submit" class="btn" style="width:100%">Entrar</button>
+      </form>
+      <p class="muted" style="text-align:center; margin-top:16px;">
+        Não tem acesso? Peça a um administrador para criar sua conta.
+      </p>
+    </div>
+  </div>
+</body>
+</html>

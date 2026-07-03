@@ -1,0 +1,25 @@
+{
+  "name": "datacrazy-conversation-exporter",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Exporta conversas do DataCrazy (WhatsApp/Instagram) para PDF com anexos, via terminal ou app web multiusuário.",
+  "license": "MIT",
+  "bin": {
+    "dcexport-users": "bin/manage-users.mjs"
+  },
+  "scripts": {
+    "start": "node web/server/app.mjs",
+    "dev": "node web/server/dev.mjs",
+    "users": "node bin/manage-users.mjs"
+  },
+  "dependencies": {
+    "pdfkit": "^0.15.0",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "express-rate-limit": "^7.4.0",
+    "ejs": "^3.1.10",
+    "archiver": "^7.0.1",
+    "bcryptjs": "^2.4.3",
+    "apache-md5": "^1.1.8"
+  }
+}
