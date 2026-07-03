@@ -24,6 +24,7 @@ Duas formas de usar:
 
 - PDF por conversa, com **imagens embutidas** e **áudios/vídeos/documentos**
   baixados e linkados (ou, opcionalmente, só o link direto de cada arquivo).
+- Emojis das mensagens preservados no PDF como imagens.
 - **Buscar pessoa** por nome/telefone e exportar só aquela conversa, com
   **período opcional** (data inicial/final).
 - Exportar por **instância** (conexão) — todas ou selecionadas.
@@ -148,17 +149,15 @@ Para reportar um problema ou sugerir algo, abra uma **Issue**.
 O principal ponto em aberto — e onde a ajuda da comunidade faz mais diferença —
 é o **histórico completo de mensagens** de uma conversa.
 
-A rota de mensagens da API (`/conversations/{id}/messages`) **não é
-documentada oficialmente**. Na prática observamos que:
+A rota de mensagens da API (`/conversations/{id}/messages`) não documenta
+paginação no OpenAPI. Na prática observamos que:
 
-- Chamando-a **sem parâmetros**, ela devolve o histórico da conversa; é o que
-  o exportador usa hoje (ver `fetchAllMessages` em
-  [lib/datacrazy-core.mjs](lib/datacrazy-core.mjs)).
-- Ao enviar `skip`/`take`, a API parece aplicar um **corte**, retornando só as
-  mensagens mais recentes em vez do histórico inteiro — por isso **não** usamos
-  paginação nessa rota.
-- Ainda assim, em algumas contas/conversas as **mensagens mais antigas**
-  parecem não vir, e não achamos um parâmetro confiável para buscá-las.
+- Chamando-a **sem parâmetros**, ela pode devolver só o lote mais recente.
+- Enviar `skip`/`take`, `page`/`limit`, filtros de data ou ordenação manteve a
+  mesma resposta em conversas testadas: 20 mensagens recentes.
+- Quando a API parece truncar a conversa, o PDF inclui um **Aviso** no cabeçalho
+  comparando a primeira mensagem retornada com a data mais antiga conhecida do
+  lead/conversa.
 
 Se você conhece a API do DataCrazy e sabe **como paginar ou buscar mensagens
 antigas** (parâmetros, outra rota, filtros por data no lado do servidor,
