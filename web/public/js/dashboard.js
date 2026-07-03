@@ -55,7 +55,7 @@
         showError(newJobError, e.message);
       } finally {
         btnBuscar.disabled = false;
-        btnBuscar.textContent = "Carregar instâncias";
+        btnBuscar.textContent = "Carregar instâncias para exportação total";
       }
     });
   }
@@ -118,7 +118,7 @@
         showError(newJobError, e.message);
       } finally {
         btnExportar.disabled = false;
-        btnExportar.textContent = "Exportar conversas";
+        btnExportar.textContent = "Iniciar exportação total";
       }
     });
   }
@@ -231,6 +231,12 @@
 // ---------- Buscar pessoa ----------
   const searchInput = document.getElementById("search-input");
   const btnSearch = document.getElementById("btn-search");
+  const searchStatus = document.getElementById("search-status");
+  const searchOpenWindow = document.getElementById("search-open-window");
+  const searchInstance = document.getElementById("search-instance");
+  const searchAttendant = document.getElementById("search-attendant");
+  const searchDepartment = document.getElementById("search-department");
+  const departmentHint = document.getElementById("department-hint");
   const searchResults = document.getElementById("search-results");
   const searchError = document.getElementById("search-error");
   const personExportWrap = document.getElementById("person-export-wrap");
@@ -241,6 +247,67 @@
   const btnCancelPerson = document.getElementById("btn-cancel-person");
 
   let selectedPerson = null;
+  const departmentOptions = new Map();
+
+  function optionHtml(value, label) {
+    return `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`;
+  }
+
+  function fillSelect(select, rows, fallbackLabel) {
+    if (!select) return;
+    const options = [optionHtml("", fallbackLabel)];
+    rows.forEach((row) => options.push(optionHtml(row.id, row.name)));
+    select.innerHTML = options.join("");
+  }
+
+  async function loadSearchOptions() {
+    if (!searchInstance || searchInstance.disabled) return;
+    try {
+      const res = await fetch("/api/search-options");
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Falha ao carregar filtros.");
+      fillSelect(searchInstance, data.instances || [], "Todas");
+      fillSelect(searchAttendant, data.attendants || [], "Todos");
+    } catch (e) {
+      showError(searchError, e.message);
+    }
+  }
+
+  function selectedFilterValue(select) {
+    return select && select.value ? select.value : "";
+  }
+
+  function searchUrl(q) {
+    const params = new URLSearchParams({ q });
+    const status = selectedFilterValue(searchStatus);
+    const openWindow = selectedFilterValue(searchOpenWindow) || "all";
+    const instanceId = selectedFilterValue(searchInstance);
+    const attendantId = selectedFilterValue(searchAttendant);
+    const departmentId = selectedFilterValue(searchDepartment);
+    if (status) params.set("status", status);
+    params.set("openWindow", openWindow);
+    if (instanceId) params.set("instanceIds", instanceId);
+    if (attendantId) params.set("attendantIds", attendantId);
+    if (departmentId) params.set("departmentIds", departmentId);
+    return `/api/search?${params.toString()}`;
+  }
+
+  function updateDepartmentOptions(departments) {
+    if (!searchDepartment) return;
+    (departments || []).forEach((dept) => {
+      if (dept?.id && !departmentOptions.has(dept.id)) departmentOptions.set(dept.id, dept.name || dept.id);
+    });
+    const current = searchDepartment.value;
+    const rows = [...departmentOptions].map(([id, name]) => ({ id, name }));
+    fillSelect(searchDepartment, rows, "Todos encontrados");
+    searchDepartment.disabled = rows.length === 0;
+    if (current && departmentOptions.has(current)) searchDepartment.value = current;
+    if (departmentHint) {
+      departmentHint.textContent = rows.length
+        ? "Departamento derivado dos resultados já encontrados nesta busca."
+        : "O filtro de departamento aparece depois da primeira busca, com os departamentos encontrados.";
+    }
+  }
 
   async function runSearch() {
     const q = (searchInput.value || "").trim();
@@ -252,9 +319,10 @@
     btnSearch.disabled = true;
     btnSearch.textContent = "Buscando...";
     try {
-      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+      const res = await fetch(searchUrl(q));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Falha ao buscar.");
+      updateDepartmentOptions(data.departments || []);
       renderSearchResults(data.results || []);
     } catch (e) {
       showError(searchError, e.message);
@@ -264,6 +332,15 @@
     }
   }
 
+  const SEARCH_STATUS_LABEL = {
+    unstarted: "Sem atendimento",
+    waiting: "Aguardando",
+    opened: "Aberta",
+    automation: "Automação",
+    finished: "Finalizada",
+    error: "Erro",
+  };
+
   function renderSearchResults(results) {
     if (results.length === 0) {
       searchResults.innerHTML = `<p class="muted">Nenhum resultado encontrado.</p>`;
@@ -272,9 +349,18 @@
     const list = document.createElement("div");
     results.forEach((r) => {
       const item = document.createElement("div");
-      item.style.cssText = "padding:8px; border:1px solid #eee; border-radius:6px; margin-bottom:6px; cursor:pointer;";
-      item.innerHTML = `<strong>${escapeHtml(r.name)}</strong> ` +
-        `<span class="muted">${escapeHtml(r.phone || "sem telefone")} — ${escapeHtml(r.instanceName)}${r.finished ? " (finalizada)" : ""}</span>`;
+      item.className = "search-result";
+      const meta = [
+        r.phone || "sem telefone",
+        r.instanceName,
+        SEARCH_STATUS_LABEL[r.status] || (r.finished ? "Finalizada" : ""),
+        r.department?.name ? `Depto: ${r.department.name}` : "",
+        r.threadCode ? `#${r.threadCode}` : "",
+      ].filter(Boolean).join(" - ");
+      const date = r.lastMessageDate ? new Date(r.lastMessageDate).toLocaleString("pt-BR") : "";
+      item.innerHTML = `<strong>${escapeHtml(r.name)}</strong>` +
+        `<span class="muted">${escapeHtml(meta)}</span>` +
+        (date ? `<span class="muted">Última mensagem: ${escapeHtml(date)}</span>` : "");
       item.addEventListener("click", () => selectPerson(r));
       list.appendChild(item);
     });
@@ -291,10 +377,16 @@
   }
 
   if (btnSearch) {
+    loadSearchOptions();
     btnSearch.addEventListener("click", runSearch);
     searchInput.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter") { ev.preventDefault(); runSearch(); }
     });
+    [searchStatus, searchOpenWindow, searchInstance, searchAttendant, searchDepartment]
+      .filter(Boolean)
+      .forEach((select) => select.addEventListener("change", () => {
+        if ((searchInput.value || "").trim().length >= 2) runSearch();
+      }));
   }
 
   if (btnCancelPerson) {

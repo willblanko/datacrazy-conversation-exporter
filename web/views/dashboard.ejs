@@ -36,16 +36,16 @@
     <% } %>
 
     <div class="card">
-      <h2>Nova exportação</h2>
+      <h2>1 - Exportação total das instâncias</h2>
       <p class="hint">
-        Escolha de quais conexões (instâncias) você quer exportar as conversas. Cada conversa
-        vira um PDF, com as imagens embutidas e os áudios/documentos anexados.
+        Use esta opção para exportar todas as conversas de uma ou mais instâncias. A busca
+        por pessoa abaixo não depende de carregar esta lista.
       </p>
 
       <div id="new-job-error"></div>
 
       <button type="button" class="btn secondary small" id="btn-buscar" <%= tokenConfigured ? "" : "disabled" %>>
-        Carregar instâncias
+        Carregar instâncias para exportação total
       </button>
 
       <div id="instances-wrap" style="display:none; margin-top:16px;">
@@ -55,27 +55,64 @@
           <input type="checkbox" id="bulk-download-attachments" checked />
           Baixar anexos (imagens, áudios, documentos) junto com a conversa
         </label>
-        <button type="button" class="btn" id="btn-exportar">Exportar conversas</button>
+        <button type="button" class="btn" id="btn-exportar">Iniciar exportação total</button>
       </div>
     </div>
 
     <div class="card">
-      <h2>Buscar pessoa</h2>
+      <h2>2 - Exportação por Pessoa</h2>
       <p class="hint">
-        Procure por nome ou telefone. Selecione a pessoa e, se quiser, o período
-        desejado — só essa conversa vira PDF.
+        Procure por nome ou telefone e refine por status, janela, instância,
+        atendente ou departamento encontrado nos resultados.
       </p>
 
       <div id="search-error"></div>
 
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <div class="search-row">
         <input type="text" id="search-input" placeholder="Nome ou telefone..."
-          style="flex:1; min-width:220px; padding:8px; border:1px solid #ccc; border-radius:6px;"
           <%= tokenConfigured ? "" : "disabled" %> />
         <button type="button" class="btn secondary small" id="btn-search" <%= tokenConfigured ? "" : "disabled" %>>
           Buscar
         </button>
       </div>
+
+      <div class="search-filters" aria-label="Filtros da busca por pessoa">
+        <label>Status
+          <select id="search-status" <%= tokenConfigured ? "" : "disabled" %>>
+            <option value="">Todos</option>
+            <option value="unstarted">Sem atendimento</option>
+            <option value="waiting">Aguardando</option>
+            <option value="opened">Abertas</option>
+            <option value="automation">Automação</option>
+            <option value="finished">Finalizadas</option>
+            <option value="error">Erro</option>
+          </select>
+        </label>
+        <label>Janela
+          <select id="search-open-window" <%= tokenConfigured ? "" : "disabled" %>>
+            <option value="all">Tudo</option>
+            <option value="last24h">Últimas 24h</option>
+          </select>
+        </label>
+        <label>Instância
+          <select id="search-instance" <%= tokenConfigured ? "" : "disabled" %>>
+            <option value="">Todas</option>
+          </select>
+        </label>
+        <label>Atendente
+          <select id="search-attendant" <%= tokenConfigured ? "" : "disabled" %>>
+            <option value="">Todos</option>
+          </select>
+        </label>
+        <label>Departamento
+          <select id="search-department" disabled>
+            <option value="">Todos encontrados</option>
+          </select>
+        </label>
+      </div>
+      <p class="muted" id="department-hint">
+        O filtro de departamento aparece depois da primeira busca, com os departamentos encontrados.
+      </p>
 
       <div id="search-results" style="margin-top:14px;"></div>
 

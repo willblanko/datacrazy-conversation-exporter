@@ -88,6 +88,26 @@ input:focus, select:focus { outline: 2px solid var(--navy-light); outline-offset
 .instance-list label { display: flex; align-items: center; gap: 8px; font-weight: 400; margin: 8px 0; }
 .instance-list input[type="checkbox"] { width: auto; }
 
+.search-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start; }
+.search-row input { flex: 1; min-width: 220px; }
+.search-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px 12px;
+  margin-top: 10px;
+}
+.search-filters label { margin: 0; }
+.search-result {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+.search-result:hover { border-color: var(--navy-light); background: #f8fafc; }
+
 .btn {
   display: inline-block;
   background: var(--navy);

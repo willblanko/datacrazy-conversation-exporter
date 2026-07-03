@@ -26,7 +26,7 @@ import {
   createJob, runJob, listJobsPage, getJob, cancelJob, deleteJob,
   loadJobsFromDisk, zipPathFor,
 } from "./jobs.mjs";
-import { createDcClient, listInstances, searchConversations } from "../../lib/datacrazy-core.mjs";
+import { createDcClient, listInstances, listMultiAttendants, searchConversations } from "../../lib/datacrazy-core.mjs";
 import { APP_NAME, HAS_LOGO } from "./config.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -126,16 +126,58 @@ app.get("/api/instances", requireAuth, async (req, res) => {
   }
 });
 
+app.get("/api/search-options", requireAuth, async (req, res) => {
+  const token = getToken();
+  if (!token) return res.status(409).json({ error: "A chave DataCrazy ainda não foi configurada. Peça a um administrador." });
+  try {
+    const dc = createDcClient(token);
+    const [instances, attendants] = await Promise.all([
+      listInstances(dc),
+      listMultiAttendants(dc),
+    ]);
+    res.json({ instances, attendants });
+  } catch (e) {
+    res.status(502).json({ error: `Não foi possível carregar os filtros: ${e.message}` });
+  }
+});
+
+function commaParam(value) {
+  return String(value || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 // Busca conversas por nome ou telefone (tela "Buscar pessoa").
 app.get("/api/search", requireAuth, async (req, res) => {
   const token = getToken();
   if (!token) return res.status(409).json({ error: "A chave DataCrazy ainda não foi configurada. Peça a um administrador." });
   const q = String(req.query.q || "").trim();
   if (q.length < 2) return res.status(400).json({ error: "Digite ao menos 2 caracteres para buscar." });
+  const allowedStatuses = new Set(["", "unstarted", "waiting", "opened", "automation", "finished", "error"]);
+  const status = String(req.query.status || "").trim();
+  const openWindow = String(req.query.openWindow || "all").trim();
+  if (!allowedStatuses.has(status)) return res.status(400).json({ error: "Filtro de status inválido." });
+  if (openWindow !== "all" && openWindow !== "last24h") return res.status(400).json({ error: "Filtro de janela inválido." });
   try {
     const dc = createDcClient(token);
-    const results = await searchConversations(dc, { search: q });
-    res.json({ results });
+    const results = await searchConversations(dc, {
+      search: q,
+      status,
+      openWindow,
+      instanceIds: commaParam(req.query.instanceIds),
+      attendantIds: commaParam(req.query.attendantIds),
+      departmentIds: commaParam(req.query.departmentIds),
+    });
+    const departments = [];
+    const seenDepartments = new Set();
+    for (const result of results) {
+      const dept = result.department;
+      if (!dept?.id || seenDepartments.has(dept.id)) continue;
+      seenDepartments.add(dept.id);
+      departments.push(dept);
+    }
+    res.json({ results, departments });
   } catch (e) {
     res.status(502).json({ error: `Não foi possível buscar: ${e.message}` });
   }
