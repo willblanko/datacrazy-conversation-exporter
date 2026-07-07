@@ -144,25 +144,30 @@ comunidade **DataCrazy** ajudar a melhorá-lo.
 
 Para reportar um problema ou sugerir algo, abra uma **Issue**.
 
-### Ajuda procurada: recuperar mensagens mais antigas
+### Histórico completo de mensagens (resolvido ✅)
 
-O principal ponto em aberto — e onde a ajuda da comunidade faz mais diferença —
-é o **histórico completo de mensagens** de uma conversa.
+Por um bom tempo este foi o principal ponto em aberto. A rota **pública** de
+mensagens (`GET /api/v1/conversations/{id}/messages`) devolve no máximo as **20
+mensagens mais recentes** e ignora `skip`/`take`/`page`/`limit`/`cursor` — o que
+foi confirmado empiricamente (15 conversas + ~30 variações de parâmetro, todas
+retornando exatamente as mesmas 20).
 
-A rota de mensagens da API (`/conversations/{id}/messages`) não documenta
-paginação no OpenAPI. Na prática observamos que:
+A solução: o mesmo backend expõe um **host interno** — o próprio que o CRM web
+usa — que aceita paginação de verdade e devolve o histórico completo,
+autenticando com a **mesma chave** `dc_`:
 
-- Chamando-a **sem parâmetros**, ela pode devolver só o lote mais recente.
-- Enviar `skip`/`take`, `page`/`limit`, filtros de data ou ordenação manteve a
-  mesma resposta em conversas testadas: 20 mensagens recentes.
-- Quando a API parece truncar a conversa, o PDF inclui um **Aviso** no cabeçalho
-  comparando a primeira mensagem retornada com a data mais antiga conhecida do
-  lead/conversa.
+```
+GET https://messaging.g1.datacrazy.io/api/messaging/conversations/{id}/messages?skip=X&take=Y
+```
 
-Se você conhece a API do DataCrazy e sabe **como paginar ou buscar mensagens
-antigas** (parâmetros, outra rota, filtros por data no lado do servidor,
-etc.), abra uma Issue ou PR. Qualquer pista — inclusive respostas de exemplo da
-API (com dados anonimizados) — ajuda muito.
+O exportador agora pagina essa rota em lotes de 100 até o fim (veja
+`fetchAllMessages` em `lib/datacrazy-core.mjs`), de modo que **cada PDF sai com a
+conversa inteira**, e não só as últimas 20. Em uma conversa de teste isso passou
+de 20 para 295 mensagens exportadas.
+
+> A rota interna não é documentada oficialmente pela DataCrazy; foi descoberta
+> observando as chamadas do próprio CRM web. Pode mudar sem aviso — se um dia
+> parar de responder, verifique se o host/caminho continuam os mesmos.
 
 ---
 
