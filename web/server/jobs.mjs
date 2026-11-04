@@ -231,7 +231,8 @@ let conversations;
           logoPath: LOGO_PATH,
         });
         if (res.status === "skipped") job.skipped++; else job.ok++;
-      } catch {
+      } catch (err) {
+        console.error(`[job ${job.id}] falha na conversa ${c?.id} (${c?.name}):`, err?.stack || err);
         job.fail++;
       }
       job.done++;
