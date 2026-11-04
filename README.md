@@ -183,3 +183,23 @@ especialmente ao exportar dados de terceiros.
 
 [MIT](LICENSE). As fontes Lato incluídas em `web/public/brand/fonts/` são da
 Google/Łukasz Dziedzic sob a SIL Open Font License.
+
+## Atualização (nov/2026) — rota de mensagens
+
+A DataCrazy passou a exigir **requisição assinada** no host interno
+`messaging.g1.datacrazy.io`. O exportador usava esse host para paginar o
+histórico, e a mudança quebrou todas as exportações com
+`HTTP 401 "Request not authorized or datetime is invalid"`.
+
+Ao mesmo tempo, a **API pública oficial** voltou a respeitar `skip`/`take`:
+
+    GET https://api.g1.datacrazy.io/api/v1/conversations/{id}/messages?skip=0&take=100
+
+Agora ela devolve o histórico completo, paginado, com a mesma chave de API.
+Por isso o `fetchAllMessages` voltou a usar a rota pública e **não depende
+mais do host interno**. Se um dia a pública voltar a limitar, confira o
+formato da resposta (hoje: `{ "messages": [...], "histories": [...] }`).
+
+Mensagens internas (`isInternal`) agora saem destacadas no PDF (bolha âmbar
+com o rótulo "MENSAGEM INTERNA - nao enviada ao cliente"), para não se
+confundirem com o que foi efetivamente enviado ao cliente.
